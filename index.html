@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>學術文獻 API 搜尋</title>
+<title>那些年，陪我們追的文獻｜Dr. Jerry的學術搜尋</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -61,6 +61,27 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#111}
 .zh small{color:var(--mute);font-size:12px;margin-right:4px}
 .tbtn{background:transparent;color:var(--ink);border:1px solid var(--ink);min-height:32px;padding:2px 12px;font-size:14px;font-weight:500;margin-top:6px}
 .card h2 .zh{font-size:17px;font-weight:500}
+/* 上世紀 BBS 風格標頭：黑底、細明體、ANSI 色彩、反白標題列 */
+.bbs{--b-bg:#000;--b-fg:#c0c0c0;--b-cy:#00ffff;--b-ye:#ffff55;--b-ma:#ff55ff;--b-gr:#55ff55;--b-bl:#0000aa;--b-wh:#ffffff;background:var(--b-bg);color:var(--b-fg);font-family:"MingLiU","細明體","PMingLiU","Courier New",ui-monospace,monospace;font-size:16px;line-height:1.5;margin:0 0 24px;border:1px solid #333;box-shadow:0 0 0 4px #111}
+.bbs-bar,.bbs-status{display:flex;flex-wrap:wrap;gap:0 16px;justify-content:space-between;align-items:center;background:var(--b-bl);color:var(--b-wh);padding:2px 10px}
+.bbs-inv{background:var(--b-wh);color:var(--b-bl);padding:0 6px;font-weight:700}
+.bbs-board{color:var(--b-ye)}
+.bbs-clock{color:var(--b-cy)}
+.bbs-box{margin:14px;border:4px double var(--b-cy);padding:12px clamp(12px,3vw,28px) 16px}
+.bbs-art{color:var(--b-ma);white-space:nowrap;overflow:hidden;font-size:14px;letter-spacing:1px}
+.bbs-title{font-family:inherit;color:var(--b-ye);font-size:clamp(26px,4.2vw,40px);line-height:1.2;margin:10px 0 6px;font-weight:700;text-shadow:2px 2px 0 #aa5500;text-wrap:balance}
+.bbs-sub{color:var(--b-wh);font-size:clamp(18px,2.4vw,22px);margin:0 0 6px;letter-spacing:1px}
+.bbs-dept{color:var(--b-cy);font-size:17px}
+.bbs-rule{height:0;border-top:2px dashed #555;margin:12px 0}
+.bbs-menu{list-style:none;margin:0;padding:0;color:var(--b-fg)}
+.bbs-menu li{padding:2px 0}
+.bbs-menu b{color:var(--b-gr);font-weight:700}
+.bbs-status{background:#222;color:var(--b-fg);font-size:14px}
+.bbs-inv2{background:var(--b-ma);color:#000;padding:0 6px}
+.bbs-prompt{color:var(--b-gr)}
+.bbs-cursor{font-style:normal}
+@media(prefers-reduced-motion:no-preference){.bbs-cursor{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}}
+@media(max-width:600px){.bbs-box{margin:10px}.bbs-menu li{font-size:15px}}
 .note{font-size:14px;color:var(--mute);margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
 .empty{padding:40px 0;color:var(--mute);text-align:center}
 @media(max-width:600px){.search{grid-template-columns:1fr}.row{grid-template-columns:1fr}.bar input[type=text]{width:100%}.opts input[type=email]{width:100%}}
@@ -69,9 +90,22 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#111}
 </head>
 <body>
 <main class="band">
-  <h1>學術文獻 API 搜尋</h1>
-  <p class="sub" style="margin:0 0 4px;font-size:13px">版本 2026-11-29e（任何語言自動翻成英文搜尋；按 Enter 或點「搜尋」都可以）</p>
-  <p class="sub">輸入任何語言的關鍵字（繁體中文、英文皆可），系統會自動翻成英文，再同時查詢 OpenAlex、Crossref、Semantic Scholar 三個學術資料庫。所有結果都直接取自 API 回傳資料，本頁不產生任何文獻內容。</p>
+  <header class="bbs" aria-label="那些年，陪我們追的文獻">
+    <div class="bbs-bar"><span class="bbs-inv">【 學術搜尋站 】</span><span class="bbs-board">看板《Finance》</span><span class="bbs-clock" id="bbsClock"></span></div>
+    <div class="bbs-box">
+      <div class="bbs-art" aria-hidden="true">＊‧。☆‧。＊‧。☆‧。＊‧。☆‧。＊‧。☆‧。＊</div>
+      <h1 class="bbs-title">那些年，陪我們追的文獻</h1>
+      <div class="bbs-sub">Dr. Jerry的學術搜尋</div>
+      <div class="bbs-dept">Department of Finance,<br>Chihlee University of Technology.</div>
+      <div class="bbs-rule" aria-hidden="true"></div>
+      <ul class="bbs-menu">
+        <li><b>(S)</b>earch　輸入任何語言的關鍵字，自動翻成英文再搜尋</li>
+        <li><b>(D)</b>atabase　同時查詢 OpenAlex、Crossref、Semantic Scholar</li>
+        <li><b>(T)</b>ruth　　所有結果直接取自 API 回傳資料，不產生任何文獻內容</li>
+      </ul>
+    </div>
+    <div class="bbs-status"><span class="bbs-inv2">版本 2026-11-29h</span><span>按 Enter 或點「搜尋」皆可</span><span class="bbs-prompt">請輸入關鍵字：<i class="bbs-cursor">█</i></span></div>
+  </header>
 
   <div class="search" id="f" role="search">
     <input type="text" id="q" placeholder="可輸入任何語言，例如：非洲 經濟效率、再生能源與金融發展、financial development renewable energy Africa" autocomplete="off">
@@ -88,6 +122,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#111}
     <label>聯絡 Email（選填，不填也能搜尋）<input type="email" id="mail" placeholder="you@example.edu"></label>
     <label>OpenAlex 金鑰（免費申請，強烈建議填）<input type="text" id="oakey" placeholder="貼上 API key" style="min-height:40px;padding:6px 10px;width:230px"></label>
     <a href="https://openalex.org/settings/api" target="_blank" rel="noopener" style="color:var(--link);font-size:14px">申請 OpenAlex 金鑰</a>
+    <span id="oakeyMsg" style="font-size:14px;color:var(--ok)"></span>
   </div>
 
   <p id="trinfo" style="font-size:13px;color:var(--mute);margin:10px 0 0"></p>
@@ -112,7 +147,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#111}
   </section>
 
   <p class="note">
-    資料說明：標題、作者、年份、期刊、摘要、關鍵字、被引用次數、全文連結皆為 API 原始回傳內容。「使用方法」是比對摘要原文中出現的方法名稱；「結論」是從摘要原文擷取含結論語句（例如 results show、we find）的句子，兩者都不經改寫。關鍵字來源：OpenAlex 為其 keywords／topics，Crossref 為期刊學科分類，Semantic Scholar 為研究領域。非英文檢索詞會先自動翻成英文再送出（Google 翻譯；連不上時改用內建學術詞典＋維基百科中英條目對照，再不行才用 MyMemory），轉換結果顯示在搜尋框下方，可自行修改。全文連結來自 OpenAlex（整合 Unpaywall）與 Semantic Scholar 的開放取用資料；沒有開放全文的文獻會註明。中文翻譯：標題、摘要、關鍵字、結論的中文是機器翻譯（優先用 Chrome 內建翻譯，在你的電腦上執行、不限次數；不支援時改用 Google 翻譯或 MyMemory），，只是方便閱讀，引用時請以英文原文為準。「OpenAlex 金鑰」：OpenAlex 自 2026 年起要求使用金鑰，沒有金鑰每天只有極少的免費額度，很快就會出現 HTTP 429；到 openalex.org 免費註冊即可取得，金鑰只存在你自己的瀏覽器。「聯絡 Email」是 OpenAlex 與 Crossref 建議查詢者附上的聯絡方式，附上後會被分到較穩定的連線通道；Email 只會隨查詢送給這兩個資料庫，並存在你自己的瀏覽器，不會寄出任何信件。
+    資料說明：標題、作者、年份、期刊、摘要、關鍵字、被引用次數、全文連結皆為 API 原始回傳內容。「使用方法」是比對摘要原文中出現的方法名稱；「結論」是從摘要原文擷取含結論語句（例如 results show、we find）的句子，兩者都不經改寫。關鍵字來源：OpenAlex 為其 keywords／topics，Crossref 為期刊學科分類，Semantic Scholar 為研究領域。非英文檢索詞會先自動翻成英文再送出（Google 翻譯；連不上時改用內建學術詞典＋維基百科中英條目對照，再不行才用 MyMemory），轉換結果顯示在搜尋框下方，可自行修改。全文連結來自 OpenAlex（整合 Unpaywall）與 Semantic Scholar 的開放取用資料；沒有開放全文的文獻會註明。內容翻譯：本頁不翻譯文獻內容，需要中文時請用瀏覽器內建翻譯（Chrome：在頁面按右鍵 →「翻譯成中文（繁體）」，或反白一段後按右鍵只翻該段）。「OpenAlex 金鑰」：OpenAlex 自 2026 年起要求使用金鑰，沒有金鑰每天只有極少的免費額度，很快就會出現 HTTP 429；到 openalex.org 免費註冊即可取得，金鑰只存在你自己的瀏覽器。「聯絡 Email」是 OpenAlex 與 Crossref 建議查詢者附上的聯絡方式，附上後會被分到較穩定的連線通道；Email 只會隨查詢送給這兩個資料庫，並存在你自己的瀏覽器，不會寄出任何信件。
   </p>
 </main>
 
@@ -429,8 +464,10 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
 
 $("trinfo").textContent=hasChromeTr()?"檢索詞翻譯：Chrome 內建翻譯（在你的電腦上翻譯，不限次數；第一次使用會自動下載語言模型）":"檢索詞翻譯：此瀏覽器不支援 Chrome 內建翻譯，改用 Google 翻譯／內建詞典＋維基百科。建議用電腦版 Chrome 138 以上開啟本頁。";
+{ const tick=()=>{ const d=new Date(); const p=n=>String(n).padStart(2,"0"); $("bbsClock").textContent=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }; tick(); setInterval(tick,30000); }
 try{ const m=localStorage.getItem("ls_mail"); if(m) $("mail").value=m; const k=localStorage.getItem("ls_oakey"); if(k) $("oakey").value=k; }catch(e){}
 const oaKey=()=>$("oakey").value.trim();
+$("oakey").addEventListener("change",()=>{ try{ localStorage.setItem("ls_oakey",oaKey()); }catch(e){} $("oakeyMsg").textContent=oaKey()?"✓ 已儲存，下次搜尋時生效":""; });
 
 /* 任何非英文輸入（繁中、簡中、日文、法文…）都先自動翻成英文再搜尋 */
 const needsEn=q=>/[^\x00-\x7F]/.test(q);
@@ -531,7 +568,7 @@ async function runSearch(raw){
   const lists=[], st=[];
   settled.forEach((s,i)=>{
     const name=jobs[i][0];
-    if(s.status==="fulfilled"){ lists.push(s.value.list); st.push(`<span class="st-ok">${name}：取回 ${s.value.list.length} 筆（資料庫共 ${s.value.total??"?"} 筆符合）</span>`); }
+    if(s.status==="fulfilled"){ lists.push(s.value.list); st.push(`<span class="st-ok">${name}${name==="OpenAlex"?(oaKey()?"（已使用你的金鑰）":"（未使用金鑰）"):""}：取回 ${s.value.list.length} 筆（資料庫共 ${s.value.total??"?"} 筆符合）</span>`); }
     else st.push(`<span class="st-err">${name}：連線失敗 ${esc(s.reason&&s.reason.message)}</span>`);
   });
   RESULTS=mergeRecords(lists);
