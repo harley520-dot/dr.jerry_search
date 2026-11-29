@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>那些年，老大逼我們追的文獻｜Dr. Jerry的學術搜尋</title>
+<title>那些年，老闆逼我們追的文獻｜Dr. Jerry的學術搜尋</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -71,6 +71,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#111}
 .bbs-art{color:var(--b-ma);white-space:nowrap;overflow:hidden;font-size:14px;letter-spacing:1px}
 .bbs-title{font-family:inherit;color:var(--b-ye);font-size:clamp(26px,4.2vw,40px);line-height:1.2;margin:10px 0 6px;font-weight:700;text-shadow:2px 2px 0 #aa5500;text-wrap:balance}
 .bbs-sub{color:var(--b-wh);font-size:clamp(18px,2.4vw,22px);margin:0 0 6px;letter-spacing:1px}
+.bbs-quote{color:var(--b-cy);font-size:16px;margin:10px 0 0;padding-top:10px;border-top:2px dashed #555}
 .bbs-dept{color:var(--b-cy);font-size:17px}
 .bbs-rule{height:0;border-top:2px dashed #555;margin:12px 0}
 .bbs-menu{list-style:none;margin:0;padding:0;color:var(--b-fg)}
@@ -94,20 +95,15 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#111}
 </head>
 <body>
 <main class="band">
-  <header class="bbs" aria-label="那些年，老大逼我們追的文獻">
+  <header class="bbs" aria-label="那些年，老闆逼我們追的文獻">
     <div class="bbs-bar"><span class="bbs-inv">【 學術搜尋站 】</span><span class="bbs-board">看板《Finance》</span><span class="bbs-clock" id="bbsClock"></span></div>
     <div class="bbs-box">
       <div class="bbs-art" aria-hidden="true">＊‧。☆‧。＊‧。☆‧。＊‧。☆‧。＊‧。☆‧。＊</div>
-      <h1 class="bbs-title">那些年，老大逼我們追的文獻</h1>
+      <h1 class="bbs-title">那些年，老闆逼我們追的文獻</h1>
       <div class="bbs-sub">Dr. Jerry簡單、粗暴、好用的學術搜尋</div>
-      <div class="bbs-rule" aria-hidden="true"></div>
-      <ul class="bbs-menu">
-        <li><b>(S)</b>earch　輸入任何語言的關鍵字，自動翻成英文再搜尋</li>
-        <li><b>(D)</b>atabase　同時查詢 OpenAlex、Crossref、Semantic Scholar</li>
-        <li><b>(T)</b>ruth　　所有結果直接取自 API 回傳資料，不產生任何文獻內容</li>
-      </ul>
+      <p class="bbs-quote">※ 讀書人的浪漫，大概就是在一堆舊文獻裡，偶爾找到一點新東西</p>
     </div>
-    <div class="bbs-status"><span class="bbs-inv2">版本 2026-11-29j</span><span>按 Enter 或點「搜尋」皆可</span><span class="bbs-prompt">請輸入關鍵字：<i class="bbs-cursor">█</i></span></div>
+    <div class="bbs-status"><span class="bbs-inv2">版本 2026-11-29m</span><span>按 Enter 或點「搜尋」皆可</span><span class="bbs-prompt">請輸入關鍵字：<i class="bbs-cursor">█</i></span></div>
   </header>
 
   <div class="search" id="f" role="search">
@@ -117,17 +113,17 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#111}
 
   <div class="opts">
     <label>年份 <input type="number" id="y1" value="2015" min="1900" max="2100"> – <input type="number" id="y2" value="2026" min="1900" max="2100"></label>
-    <label>每個來源筆數 <select id="n"><option>25</option><option selected>50</option><option>100</option></select></label>
+    <label>每個資料庫筆數 <select id="n"><option>25</option><option selected>50</option><option>100</option></select></label>
     <label>排序 <select id="sort"><option value="rel">相關性</option><option value="cite">被引用次數</option><option value="year">年份（新→舊）</option></select></label>
-    <label><input type="checkbox" id="s_oa" checked> OpenAlex</label>
-    <label><input type="checkbox" id="s_cr" checked> Crossref</label>
-    <label title="Semantic Scholar 對未申請金鑰的使用者限流很嚴，常會連線失敗"><input type="checkbox" id="s_s2"> Semantic Scholar（常因限流失敗）</label>
+    <span hidden><input type="checkbox" id="s_oa" checked>
+<input type="checkbox" id="s_cr" checked>
+<input type="checkbox" id="s_s2"></span>
     <details class="adv" id="adv">
       <summary>▸ 進階設定（選填）</summary>
       <div class="adv-body">
         <label>聯絡 Email（選填）<input type="email" id="mail" placeholder="you@example.edu"></label>
-        <label>OpenAlex 金鑰（選填）<input type="password" id="oakey" placeholder="貼上自己的 API key" autocomplete="off" style="min-height:40px;padding:6px 10px;width:230px"></label>
-        <a href="https://openalex.org/settings/api" target="_blank" rel="noopener" style="color:var(--link);font-size:14px">申請 OpenAlex 金鑰</a>
+        <label>資料庫 API 金鑰（選填）<input type="password" id="oakey" placeholder="貼上自己的 API key" autocomplete="off" style="min-height:40px;padding:6px 10px;width:230px"></label>
+        <a href="https://openalex.org/settings/api" target="_blank" rel="noopener" style="color:var(--link);font-size:14px">申請免費金鑰</a>
         <span id="oakeyMsg" style="font-size:14px;color:var(--ok)"></span>
         <p class="adv-note">金鑰和 Email 只會存在你自己這台裝置的瀏覽器，不會上傳到網站，其他人看不到。</p>
       </div>
@@ -156,7 +152,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#111}
   </section>
 
   <p class="note">
-    資料說明：標題、作者、年份、期刊、摘要、關鍵字、被引用次數、全文連結皆為 API 原始回傳內容。「使用方法」是比對摘要原文中出現的方法名稱；「結論」是從摘要原文擷取含結論語句（例如 results show、we find）的句子，兩者都不經改寫。關鍵字來源：OpenAlex 為其 keywords／topics，Crossref 為期刊學科分類，Semantic Scholar 為研究領域。非英文檢索詞會先自動翻成英文再送出（Google 翻譯；連不上時改用內建學術詞典＋維基百科中英條目對照，再不行才用 MyMemory），轉換結果顯示在搜尋框下方，可自行修改。全文連結來自 OpenAlex（整合 Unpaywall）與 Semantic Scholar 的開放取用資料；沒有開放全文的文獻會註明。內容翻譯：本頁不翻譯文獻內容，需要中文時請用瀏覽器內建翻譯（Chrome：在頁面按右鍵 →「翻譯成中文（繁體）」，或反白一段後按右鍵只翻該段）。「進階設定」裡的 OpenAlex 金鑰是選填：沒有金鑰時 OpenAlex 每天只有少量免費額度，額度滿了會出現 HTTP 429，Crossref 照常可用；到 openalex.org 免費註冊即可取得自己的金鑰，金鑰只存在你自己的瀏覽器。「聯絡 Email」是 OpenAlex 與 Crossref 建議查詢者附上的聯絡方式，附上後會被分到較穩定的連線通道；Email 只會隨查詢送給這兩個資料庫，並存在你自己的瀏覽器，不會寄出任何信件。
+    資料說明：標題、作者、年份、期刊、摘要、關鍵字、被引用次數、全文連結皆直接取自國際學術資料庫的 API 回傳內容，本頁不產生任何文獻內容。「使用方法」是比對摘要原文中出現的方法名稱；「結論」是從摘要原文擷取含結論語句（例如 results show、we find）的句子，兩者都不經改寫。非英文檢索詞會先自動翻成英文再送出，轉換結果顯示在搜尋框下方，可自行修改。全文連結來自開放取用資料；沒有開放全文的文獻會註明。內容翻譯：需要中文時請用瀏覽器內建翻譯（Chrome：在頁面按右鍵 →「翻譯成中文（繁體）」，或反白一段後按右鍵只翻該段）。「進階設定」為選填：資料庫每天有免費查詢額度，額度滿時部分結果會暫時查不到，填入自己的免費金鑰可提高額度；金鑰與 Email 只存在你自己的瀏覽器，不會寄出任何信件。
   </p>
 </main>
 
@@ -234,17 +230,17 @@ function fromOpenAlex(w){
   const kw=[...(w.keywords||[]).map(k=>k.display_name||k.keyword), ...(w.topics||[]).slice(0,3).map(t=>t.display_name)].filter(Boolean);
   const pdf=(w.best_oa_location&&w.best_oa_location.pdf_url)||"";
   const oa=pdf||(w.best_oa_location&&w.best_oa_location.landing_page_url&&w.open_access&&w.open_access.is_oa?w.best_oa_location.landing_page_url:"")||(w.open_access&&w.open_access.oa_url)||"";
-  return {title:w.display_name||w.title||"", authors:(w.authorships||[]).map(a=>a.author&&a.author.display_name).filter(Boolean), year:w.publication_year||"", venue:(w.primary_location&&w.primary_location.source&&w.primary_location.source.display_name)||"", doi:normDoi(w.doi), abstract:abs, keywords:kw, cites:w.cited_by_count??"", pdf:pdf, oa:oa, isOA:!!(w.open_access&&w.open_access.is_oa), sources:[{name:"OpenAlex",url:"https://api.openalex.org/works/"+String(w.id||"").split("/").pop()}]};
+  return {title:w.display_name||w.title||"", authors:(w.authorships||[]).map(a=>a.author&&a.author.display_name).filter(Boolean), year:w.publication_year||"", venue:(w.primary_location&&w.primary_location.source&&w.primary_location.source.display_name)||"", doi:normDoi(w.doi), abstract:abs, keywords:kw, cites:w.cited_by_count??"", pdf:pdf, oa:oa, isOA:!!(w.open_access&&w.open_access.is_oa), landing:(w.primary_location&&w.primary_location.landing_page_url)||"", sources:[{name:"OpenAlex",url:"https://api.openalex.org/works/"+String(w.id||"").split("/").pop()}]};
 }
 function fromCrossref(it){
   const y=(it.issued&&it.issued["date-parts"]&&it.issued["date-parts"][0]&&it.issued["date-parts"][0][0])||(it.published&&it.published["date-parts"][0][0])||"";
   const pdfLink=(it.link||[]).find(l=>/pdf/i.test(l["content-type"]||"")&&l["intended-application"]!=="text-mining");
-  return {title:(it.title&&it.title[0])||"", authors:(it.author||[]).map(a=>a.name||[a.given,a.family].filter(Boolean).join(" ")).filter(Boolean), year:y, venue:(it["container-title"]&&it["container-title"][0])||"", doi:normDoi(it.DOI), abstract:stripTags(it.abstract), keywords:it.subject||[], cites:it["is-referenced-by-count"]??"", pdf:"", oa:"", isOA:false, crPdf:pdfLink?pdfLink.URL:"", sources:[{name:"Crossref",url:"https://api.crossref.org/works/"+encodeURIComponent(it.DOI||"")}]};
+  return {title:(it.title&&it.title[0])||"", authors:(it.author||[]).map(a=>a.name||[a.given,a.family].filter(Boolean).join(" ")).filter(Boolean), year:y, venue:(it["container-title"]&&it["container-title"][0])||"", doi:normDoi(it.DOI), abstract:stripTags(it.abstract), keywords:it.subject||[], cites:it["is-referenced-by-count"]??"", pdf:"", oa:"", isOA:false, crPdf:pdfLink?pdfLink.URL:"", landing:it.URL||"", sources:[{name:"Crossref",url:"https://api.crossref.org/works/"+encodeURIComponent(it.DOI||"")}]};
 }
 function fromS2(p){
   const kw=[...new Set([...(p.fieldsOfStudy||[]), ...((p.s2FieldsOfStudy||[]).map(f=>f.category))])];
   const pdf=(p.openAccessPdf&&p.openAccessPdf.url)||"";
-  return {title:p.title||"", authors:(p.authors||[]).map(a=>a.name).filter(Boolean), year:p.year||"", venue:p.venue||"", doi:normDoi(p.externalIds&&p.externalIds.DOI), abstract:p.abstract||"", keywords:kw, cites:p.citationCount??"", pdf:pdf, oa:pdf, isOA:!!pdf, sources:[{name:"Semantic Scholar",url:p.url||("https://www.semanticscholar.org/paper/"+p.paperId)}]};
+  return {title:p.title||"", authors:(p.authors||[]).map(a=>a.name).filter(Boolean), year:p.year||"", venue:p.venue||"", doi:normDoi(p.externalIds&&p.externalIds.DOI), abstract:p.abstract||"", keywords:kw, cites:p.citationCount??"", pdf:pdf, oa:pdf, isOA:!!pdf, landing:p.url||"", sources:[{name:"Semantic Scholar",url:p.url||("https://www.semanticscholar.org/paper/"+p.paperId)}]};
 }
 function normTitle(t){ return (t||"").toLowerCase().replace(/<[^>]+>/g,"").replace(/[^a-z0-9㐀-鿿]+/g,""); }
 function mergeRecords(lists){
@@ -263,6 +259,7 @@ function mergeRecords(lists){
     ex.isOA=ex.isOA||r.isOA;
     if(!ex.crPdf && r.crPdf) ex.crPdf=r.crPdf;
     if(!ex.venue && r.venue) ex.venue=r.venue;
+    if(!ex.landing && r.landing) ex.landing=r.landing;
     if(!ex.doi && r.doi) ex.doi=r.doi;
     if((!ex.authors||!ex.authors.length) && r.authors.length) ex.authors=r.authors;
     const kw=new Set([...(ex.keywords||[]), ...(r.keywords||[])]); ex.keywords=[...kw];
@@ -320,7 +317,7 @@ function buildXlsx(header, rows, infoRows){
     });
     return x+'</sheetData><autoFilter ref="A1:'+colName(hdr.length-1)+(data.length+1)+'"/></worksheet>';
   };
-  const widths=header.map(h=>({"標題":50,"作者":32,"年份":7,"期刊／來源":28,"摘要原文（主要討論內容）":80,"關鍵字（API 提供）":36,"使用方法（摘要比對）":30,"結論（摘要原句擷取）":60,"被引用次數":10,"DOI":28,"DOI 連結":34,"全文狀態":22,"全文連結":40,"資料來源 API":24,"API 原始紀錄連結":50}[h]||20));
+  const widths=header.map(h=>({"標題":50,"作者":32,"年份":7,"期刊":28,"摘要原文（主要討論內容）":80,"關鍵字":36,"使用方法（摘要比對）":30,"結論（摘要原句擷取）":60,"被引用次數":10,"DOI":28,"文章連結":40,"全文狀態":22,"全文下載連結":40}[h]||20));
   const files=[
     {name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
     {name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
@@ -332,10 +329,11 @@ function buildXlsx(header, rows, infoRows){
   ];
   return zipStore(files);
 }
-const XL_HEADER=["標題","作者","年份","期刊／來源","摘要原文（主要討論內容）","關鍵字（API 提供）","使用方法（摘要比對）","結論（摘要原句擷取）","被引用次數","DOI","DOI 連結","全文狀態","全文連結","資料來源 API","API 原始紀錄連結"];
+const XL_HEADER=["標題","作者","年份","期刊","摘要原文（主要討論內容）","關鍵字","使用方法（摘要比對）","結論（摘要原句擷取）","被引用次數","DOI","文章連結","全文狀態","全文下載連結"];
+function articleUrl(r){ return r.doi?"https://doi.org/"+r.doi:(r.landing||""); }
 function toRow(r){
   const ft=fullTextLabel(r);
-  return [r.title, r.authors.join("; "), r.year===""?"":Number(r.year), r.venue, r.abstract||"（API 未提供摘要）", r.keywords.join("; "), r.methods.join("; ")||(r.abstract?"摘要中未比對到常見方法名稱":"無摘要可比對"), r.conclusion||(r.abstract?"摘要中未找到結論句":"無摘要可擷取"), r.cites===""?"":Number(r.cites), r.doi, r.doi?"https://doi.org/"+r.doi:"", ft.text, ft.url, r.sources.map(s=>s.name).join(" + "), r.sources.map(s=>s.url).join(" ; ")];
+  return [r.title, r.authors.join("; "), r.year===""?"":Number(r.year), r.venue, r.abstract||"（資料庫未提供摘要）", r.keywords.join("; "), r.methods.join("; ")||(r.abstract?"摘要中未比對到常見方法名稱":"無摘要可比對"), r.conclusion||(r.abstract?"摘要中未找到結論句":"無摘要可擷取"), r.cites===""?"":Number(r.cites), r.doi, articleUrl(r), ft.text, ft.url];
 }
 /* ---------- 機器翻譯（Google 翻譯，僅供閱讀） ---------- */
 let GOOGLE_DOWN=0, MM_DOWN=0, TR_MAIL="";
@@ -462,7 +460,7 @@ async function queryToEnglish(raw){
   const seen=new Set(); const en=words.filter(Boolean).filter(x=>{const k=x.toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true;}).join(" ");
   return {en, how:how+(left.length?`；仍無法翻譯：${left.join("、")}，請在下方自行補上英文`:"")};
 }
-if(typeof module!=="undefined") module.exports={warmChromeTr,translateQuery,invAbstract,stripTags,detectMethods,extractConclusion,fromOpenAlex,fromCrossref,fromS2,mergeRecords,buildXlsx,XL_HEADER,toRow,fullTextLabel};
+if(typeof module!=="undefined") module.exports={articleUrl,warmChromeTr,translateQuery,invAbstract,stripTags,detectMethods,extractConclusion,fromOpenAlex,fromCrossref,fromS2,mergeRecords,buildXlsx,XL_HEADER,toRow,fullTextLabel};
 </script>
 
 <script>
@@ -503,7 +501,7 @@ $("qEn").addEventListener("input",()=>{ EN_EDITED=true; });
 
 async function getJSON(url){
   const r=await fetch(url,{headers:{"Accept":"application/json"}});
-  if(!r.ok) throw new Error("HTTP "+r.status+(r.status===429?(/openalex/.test(url)?"（OpenAlex 今日免費額度已滿；Crossref 的結果仍可使用。可在「進階設定」填入自己的免費 OpenAlex 金鑰）":"（查詢太頻繁，請稍後再試）"):""));
+  if(!r.ok) throw new Error("HTTP "+r.status+(r.status===429?(/openalex/.test(url)?"（今日免費額度已滿，可在「進階設定」填入免費金鑰":"（查詢太頻繁，請稍後再試）"):""));
   return r.json();
 }
 async function qOpenAlex(q,y1,y2,n,sort,mail){
@@ -574,15 +572,17 @@ async function runSearch(raw){
   if(!jobs.length){ $("status").innerHTML='<span class="st-err">請至少勾選一個資料來源。</span>'; return; }
   $("go").disabled=true; $("go").textContent="搜尋中…"; $("status").innerHTML="搜尋中，正在連線各資料庫…";
   const settled=await Promise.allSettled(jobs.map(j=>j[1]));
-  const lists=[], st=[];
+  const lists=[], st=[]; let okN=0, failN=0, failMsg="";
   settled.forEach((s,i)=>{
-    const name=jobs[i][0];
-    if(s.status==="fulfilled"){ lists.push(s.value.list); st.push(`<span class="st-ok">${name}${name==="OpenAlex"?(oaKey()?"（已使用金鑰）":""):""}：取回 ${s.value.list.length} 筆（資料庫共 ${s.value.total??"?"} 筆符合）</span>`); }
-    else st.push(`<span class="st-err">${name}：連線失敗 ${esc(s.reason&&s.reason.message)}</span>`);
+    if(s.status==="fulfilled"){ lists.push(s.value.list); okN++; }
+    else { failN++; failMsg=s.reason&&s.reason.message||""; }
   });
   RESULTS=mergeRecords(lists);
-  $("status").innerHTML=st.join("")+"<span>正在以 DOI 向 OpenAlex 補充摘要與全文資訊…</span>";
-  if(!st.some(x=>/OpenAlex：連線失敗/.test(x))) await enrichFromOpenAlex(RESULTS,mail);
+  const raw0=lists.reduce((n,l)=>n+l.length,0);
+  if(okN) st.push(`<span class="st-ok">已從 ${okN} 個資料庫取回 ${raw0} 筆${oaKey()?"（已使用金鑰）":""}</span>`);
+  if(failN) st.push(`<span class="st-err">有 ${failN} 個資料庫暫時查不到${failMsg?"："+esc(failMsg):""}${okN?"，其他資料庫的結果仍可使用":""}</span>`);
+  $("status").innerHTML=st.join("")+"<span>正在補充摘要與全文資訊…</span>";
+  if(jobs[0][0]==="OpenAlex" && settled[0].status==="fulfilled") await enrichFromOpenAlex(RESULTS,mail);
   if(sort==="cite") RESULTS.sort((a,b)=>(Number(b.cites)||0)-(Number(a.cites)||0));
   else if(sort==="year") RESULTS.sort((a,b)=>(Number(b.year)||0)-(Number(a.year)||0));
   LAST={raw,q,y1,y2,n,sort,time:new Date().toLocaleString("zh-TW"),status:st.map(s=>s.replace(/<[^>]+>/g,"")).join("；")};
@@ -600,17 +600,16 @@ function render(){
   $("count").textContent=`共 ${v.length} 筆文獻（已合併重複）`;
   if(!v.length){ $("list").innerHTML='<div class="empty">沒有符合的結果。可以放寬年份、換關鍵字，或取消「只看有全文」。</div>'; return; }
   $("list").innerHTML=v.map((r,i)=>{
-    const ft=fullTextLabel(r), link=safeUrl(r.doi?"https://doi.org/"+r.doi:(r.sources[0]&&r.sources[0].url));
+    const ft=fullTextLabel(r), link=safeUrl(articleUrl(r));
     const ftHtml=ft.kind==="none"?`<span class="none">${esc(ft.text)}</span>`:`<a class="pdf" href="${esc(safeUrl(ft.url))}" target="_blank" rel="noopener">${esc(ft.text)}</a>`;
     return `<article class="card">
       <h2>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}</h2>
       <div class="meta">${esc(r.authors.slice(0,8).join("、"))}${r.authors.length>8?" 等":""}｜${esc(r.year)}｜${esc(r.venue||"來源未提供")}｜被引用 ${esc(r.cites===""?"—":r.cites)} 次${r.doi?`｜DOI ${esc(r.doi)}`:""}</div>
-      <div class="row"><div>主要討論內容</div><div>${r.abstract?`<div class="abs" id="a${i}">${esc(r.abstract)}</div><button class="more" type="button" data-a="a${i}">展開／收合摘要</button>`:'<span class="none">API 未提供摘要</span>'}</div></div>
-      <div class="row"><div>關鍵字</div><div>${r.keywords.length?r.keywords.slice(0,12).map(k=>`<span class="tag">${esc(k)}</span>`).join(""):'<span class="none">API 未提供</span>'}</div></div>
+      <div class="row"><div>主要討論內容</div><div>${r.abstract?`<div class="abs" id="a${i}">${esc(r.abstract)}</div><button class="more" type="button" data-a="a${i}">展開／收合摘要</button>`:'<span class="none">資料庫未提供摘要</span>'}</div></div>
+      <div class="row"><div>關鍵字</div><div>${r.keywords.length?r.keywords.slice(0,12).map(k=>`<span class="tag">${esc(k)}</span>`).join(""):'<span class="none">資料庫未提供</span>'}</div></div>
       <div class="row"><div>使用方法</div><div>${r.methods.length?r.methods.map(k=>`<span class="tag">${esc(k)}</span>`).join(""):`<span class="none">${r.abstract?"摘要中未比對到常見方法名稱":"無摘要可比對"}</span>`}</div></div>
       <div class="row"><div>結論</div><div>${r.conclusion?esc(r.conclusion):`<span class="none">${r.abstract?"摘要中未找到結論句":"無摘要可擷取"}</span>`}</div></div>
       <div class="row"><div>全文</div><div>${ftHtml}</div></div>
-      <div class="row src"><div>資料出處</div><div>${r.sources.map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join("、")}</div></div>
     </article>`;}).join("");
 }
 $("list").addEventListener("click",async e=>{
@@ -623,7 +622,7 @@ function save(blob,name){
   setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500);
 }
 function fname(ext){ return "文獻搜尋_"+(LAST.q||"results").replace(/[^\w㐀-鿿]+/g,"_").slice(0,40)+"_"+new Date().toISOString().slice(0,10)+"."+ext; }
-function info(){ return [["原始輸入",LAST.raw],["送出的英文檢索詞",LAST.q],["年份範圍",`${LAST.y1}–${LAST.y2}`],["每個來源筆數",LAST.n],["搜尋時間",LAST.time],["各來源狀態",LAST.status],["匯出筆數",visible().length],["說明","所有英文欄位皆取自 API 回傳；使用方法為摘要原文比對方法名稱；結論為摘要原文擷取，不經改寫。，引用請以英文原文為準。"]]; }
+function info(){ return [["原始輸入",LAST.raw],["送出的英文檢索詞",LAST.q],["年份範圍",`${LAST.y1}–${LAST.y2}`],["每個資料庫筆數",LAST.n],["搜尋時間",LAST.time],["搜尋狀態",LAST.status],["匯出筆數",visible().length],["說明","所有欄位皆取自國際學術資料庫的 API 回傳；使用方法為摘要原文比對方法名稱；結論為摘要原文擷取，不經改寫。"]]; }
 $("xlsx").addEventListener("click",()=>{ const u8=buildXlsx(XL_HEADER,visible().map(toRow),info()); save(new Blob([u8],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),fname("xlsx")); });
 $("csv").addEventListener("click",()=>{
   const rows=[XL_HEADER,...visible().map(toRow)].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","));
