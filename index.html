@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>學術文獻 API 搜尋</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 研究工具，冷靜精確，像圖書館的檢索終端
+   IDEA: 一張圖書館索引卡——每筆文獻都是一張附出處戳記的卡片
+   PICTURE: 搜尋框與結果卡片本身
+   COLOUR and TYPE: 白底、黑字、混凝土灰面板、安全黃強調；Noto Sans TC
+   LAYOUT: 頂部搜尋列，篩選列，下方卡片清單，手機單欄 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111,#eee);--mute:light-dark(#5b5b57,#a9a9a3);--panel:light-dark(#efefec,#262624);--line:light-dark(#d8d8d4,#3a3a37);--acc:#ffe600;--link:light-dark(#0b4fb3,#8db8ff);--ok:light-dark(#0a6b2d,#7fd39a);--zh:light-dark(#2b2b28,#e6e6df);--warn:light-dark(#8a4b00,#ffc477)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 20px;max-width:70ch}
+.search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+input,select,button{font:inherit;font-size:16px}
+input[type=text],input[type=email],input[type=number],select{min-height:48px;padding:10px 14px;border:2px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink)}
+#q{font-size:18px}
+button{min-height:48px;padding:10px 20px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;font-weight:700}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:14px;font-size:15px}
+.opts label{display:inline-flex;gap:6px;align-items:center}
+.opts input[type=number]{width:96px;min-height:40px;padding:6px 8px}
+.opts select{min-height:40px;padding:6px 8px}
+.opts input[type=email]{min-height:40px;padding:6px 10px;width:230px}
+input[type=checkbox]{width:20px;height:20px;accent-color:#111}
+.trans{margin-top:14px;background:var(--panel);padding:12px 14px;font-size:15px;display:none}
+.trans b{font-weight:700}
+.trans input{width:100%;margin-top:6px;min-height:44px}
+.status{margin-top:14px;font-size:15px}
+.status span{display:inline-block;margin:0 14px 4px 0}
+.st-ok{color:var(--ok)}.st-err{color:var(--warn)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:3px solid var(--ink);padding-top:14px;margin-top:8px}
+.bar .count{font-size:20px;font-weight:700}
+.bar .acts{display:flex;flex-wrap:wrap;gap:10px}
+.bar input[type=text]{min-height:44px;width:240px}
+.list{display:grid;gap:16px;margin-top:16px}
+.card{border:1px solid var(--line);border-left:6px solid var(--acc);padding:16px 18px;background:var(--bg)}
+.card h2{font-size:19px;line-height:1.35;margin:0 0 4px}
+.card h2 a{color:var(--link);text-decoration:none}.card h2 a:hover{text-decoration:underline}
+.meta{color:var(--mute);font-size:14px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;font-size:15px;padding:5px 0;border-top:1px dashed var(--line)}
+.row>div:first-child{color:var(--mute);font-weight:500}
+.abs{max-height:7.2em;overflow:hidden;position:relative}
+.abs.open{max-height:none}
+.more{background:none;border:0;color:var(--link);padding:0;min-height:0;font-weight:500;font-size:14px;cursor:pointer}
+.tag{display:inline-block;background:var(--panel);padding:1px 8px;margin:2px 4px 2px 0;font-size:13px}
+.pdf{display:inline-block;background:var(--acc);color:#111;padding:2px 10px;font-weight:700;text-decoration:none}
+.none{color:var(--warn)}
+.src a{color:var(--link)}
+.zh{color:var(--zh);margin-top:6px;padding-left:10px;border-left:3px solid var(--acc)}
+.zh small{color:var(--mute);font-size:12px;margin-right:4px}
+.tbtn{background:transparent;color:var(--ink);border:1px solid var(--ink);min-height:32px;padding:2px 12px;font-size:14px;font-weight:500;margin-top:6px}
+.card h2 .zh{font-size:17px;font-weight:500}
+.note{font-size:14px;color:var(--mute);margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+.empty{padding:40px 0;color:var(--mute);text-align:center}
+@media(max-width:600px){.search{grid-template-columns:1fr}.row{grid-template-columns:1fr}.bar input[type=text]{width:100%}.opts input[type=email]{width:100%}}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>學術文獻 API 搜尋</h1>
+  <p class="sub" style="margin:0 0 4px;font-size:13px">版本 2026-11-29e（任何語言自動翻成英文搜尋；按 Enter 或點「搜尋」都可以）</p>
+  <p class="sub">輸入任何語言的關鍵字（繁體中文、英文皆可），系統會自動翻成英文，再同時查詢 OpenAlex、Crossref、Semantic Scholar 三個學術資料庫。所有結果都直接取自 API 回傳資料，本頁不產生任何文獻內容。</p>
+
+  <div class="search" id="f" role="search">
+    <input type="text" id="q" placeholder="可輸入任何語言，例如：非洲 經濟效率、再生能源與金融發展、financial development renewable energy Africa" autocomplete="off">
+    <button type="button" id="go">搜尋</button>
+  </div>
+
+  <div class="opts">
+    <label>年份 <input type="number" id="y1" value="2015" min="1900" max="2100"> – <input type="number" id="y2" value="2026" min="1900" max="2100"></label>
+    <label>每個來源筆數 <select id="n"><option>25</option><option selected>50</option><option>100</option></select></label>
+    <label>排序 <select id="sort"><option value="rel">相關性</option><option value="cite">被引用次數</option><option value="year">年份（新→舊）</option></select></label>
+    <label><input type="checkbox" id="s_oa" checked> OpenAlex</label>
+    <label><input type="checkbox" id="s_cr" checked> Crossref</label>
+    <label title="Semantic Scholar 對未申請金鑰的使用者限流很嚴，常會連線失敗"><input type="checkbox" id="s_s2"> Semantic Scholar（常因限流失敗）</label>
+    <label>聯絡 Email（選填，不填也能搜尋）<input type="email" id="mail" placeholder="you@example.edu"></label>
+    <label>OpenAlex 金鑰（免費申請，強烈建議填）<input type="text" id="oakey" placeholder="貼上 API key" style="min-height:40px;padding:6px 10px;width:230px"></label>
+    <a href="https://openalex.org/settings/api" target="_blank" rel="noopener" style="color:var(--link);font-size:14px">申請 OpenAlex 金鑰</a>
+  </div>
+
+  <p id="trinfo" style="font-size:13px;color:var(--mute);margin:10px 0 0"></p>
+  <div class="trans" id="trans">
+    <div id="transMsg"></div>
+    <input type="text" id="qEn" aria-label="實際送出的英文檢索詞">
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <section id="out" hidden>
+    <div class="bar">
+      <div class="count" id="count"></div>
+      <div class="acts">
+        <input type="text" id="filt" placeholder="在結果中篩選（標題、作者、關鍵字）">
+        <label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="onlyPdf"> 只看有全文</label>
+        <button type="button" id="xlsx">下載 Excel</button>
+        <button type="button" class="ghost" id="csv">下載 CSV</button>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <p class="note">
+    資料說明：標題、作者、年份、期刊、摘要、關鍵字、被引用次數、全文連結皆為 API 原始回傳內容。「使用方法」是比對摘要原文中出現的方法名稱；「結論」是從摘要原文擷取含結論語句（例如 results show、we find）的句子，兩者都不經改寫。關鍵字來源：OpenAlex 為其 keywords／topics，Crossref 為期刊學科分類，Semantic Scholar 為研究領域。非英文檢索詞會先自動翻成英文再送出（Google 翻譯；連不上時改用內建學術詞典＋維基百科中英條目對照，再不行才用 MyMemory），轉換結果顯示在搜尋框下方，可自行修改。全文連結來自 OpenAlex（整合 Unpaywall）與 Semantic Scholar 的開放取用資料；沒有開放全文的文獻會註明。中文翻譯：標題、摘要、關鍵字、結論的中文是機器翻譯（優先用 Chrome 內建翻譯，在你的電腦上執行、不限次數；不支援時改用 Google 翻譯或 MyMemory），，只是方便閱讀，引用時請以英文原文為準。「OpenAlex 金鑰」：OpenAlex 自 2026 年起要求使用金鑰，沒有金鑰每天只有極少的免費額度，很快就會出現 HTTP 429；到 openalex.org 免費註冊即可取得，金鑰只存在你自己的瀏覽器。「聯絡 Email」是 OpenAlex 與 Crossref 建議查詢者附上的聯絡方式，附上後會被分到較穩定的連線通道；Email 只會隨查詢送給這兩個資料庫，並存在你自己的瀏覽器，不會寄出任何信件。
+  </p>
+</main>
+
+<script id="core">
+/* ---------- 中文 → 英文 檢索詞典（繁簡皆收） ---------- */
+const DICT = {
+"撒哈拉以南非洲":"Sub-Saharan Africa","撒哈拉以南":"Sub-Saharan","西非":"West Africa","東非":"East Africa","东非":"East Africa","北非":"North Africa","南部非洲":"Southern Africa","非洲":"Africa",
+"奈及利亞":"Nigeria","尼日利亚":"Nigeria","迦納":"Ghana","加纳":"Ghana","肯亞":"Kenya","肯尼亚":"Kenya","南非":"South Africa","埃及":"Egypt","衣索比亞":"Ethiopia","埃塞俄比亚":"Ethiopia","塞內加爾":"Senegal","塞内加尔":"Senegal","摩洛哥":"Morocco","坦尚尼亞":"Tanzania","坦桑尼亚":"Tanzania","烏干達":"Uganda","乌干达":"Uganda","象牙海岸":"Cote d'Ivoire","科特迪瓦":"Cote d'Ivoire",
+"中國":"China","中国":"China","台灣":"Taiwan","台湾":"Taiwan","臺灣":"Taiwan","亞洲":"Asia","亚洲":"Asia","東南亞":"Southeast Asia","东南亚":"Southeast Asia","印尼":"Indonesia","馬來西亞":"Malaysia","马来西亚":"Malaysia","金磚":"BRICS","金砖":"BRICS","開發中國家":"developing countries","发展中国家":"developing countries",
+"資料包絡分析":"data envelopment analysis","數據包絡分析":"data envelopment analysis","数据包络分析":"data envelopment analysis","资料包络分析":"data envelopment analysis","包絡分析":"data envelopment analysis","包络分析":"data envelopment analysis",
+"隨機前緣分析":"stochastic frontier analysis","随机前沿分析":"stochastic frontier analysis","隨機前緣":"stochastic frontier","随机前沿":"stochastic frontier",
+"非期望產出":"undesirable output","非期望产出":"undesirable output","網路":"network","网络":"network","動態":"dynamic","动态":"dynamic","兩階段":"two-stage","两阶段":"two-stage","三階段":"three-stage","三阶段":"three-stage",
+"全要素生產力":"total factor productivity","全要素生产率":"total factor productivity","生產力":"productivity","生产率":"productivity","生产力":"productivity",
+"技術效率":"technical efficiency","技术效率":"technical efficiency","經濟效率":"economic efficiency","经济效率":"economic efficiency","能源效率":"energy efficiency","生態效率":"eco-efficiency","生态效率":"eco-efficiency","環境效率":"environmental efficiency","环境效率":"environmental efficiency","銀行效率":"bank efficiency","银行效率":"bank efficiency","效率":"efficiency","績效":"performance","绩效":"performance",
+"再生能源":"renewable energy","可再生能源":"renewable energy","新能源":"renewable energy","潔淨能源":"clean energy","清洁能源":"clean energy","綠色能源":"green energy","绿色能源":"green energy","能源轉型":"energy transition","能源转型":"energy transition","能源消費":"energy consumption","能源消费":"energy consumption","能源":"energy",
+"太陽能":"solar energy","太阳能":"solar energy","風能":"wind energy","风能":"wind energy","水力":"hydropower","電力":"electricity","电力":"electricity","發電":"power generation","发电":"power generation","化石燃料":"fossil fuel",
+"二氧化碳":"CO2","碳排放":"carbon emissions","溫室氣體":"greenhouse gas","温室气体":"greenhouse gas","碳中和":"carbon neutrality","氣候變遷":"climate change","气候变化":"climate change","氣候":"climate","气候":"climate","環境":"environmental","环境":"environmental","污染":"pollution",
+"永續發展":"sustainable development","可持续发展":"sustainable development","永續城市":"sustainable cities","永續":"sustainability","永续城市":"sustainable cities","永续":"sustainability","可持续":"sustainability","發展":"development","发展":"development","影響":"impact","影响":"impact","效應":"effect","效应":"effect","福利":"welfare","福祉":"well-being","貧窮":"poverty","贫困":"poverty","貧困":"poverty","都市化":"urbanization","城鎮化":"urbanization","城镇化":"urbanization","城市":"urban",
+"經濟成長":"economic growth","经济增长":"economic growth","經濟發展":"economic development","经济发展":"economic development","經濟":"economic","经济":"economic","成長":"growth","增长":"growth",
+"金融發展":"financial development","金融发展":"financial development","普惠金融":"financial inclusion","金融包容":"financial inclusion","金融科技":"fintech","綠色金融":"green finance","绿色金融":"green finance","氣候金融":"climate finance","气候金融":"climate finance","金融":"financial","銀行":"bank","银行":"bank","信用":"credit","信貸":"credit","信贷":"credit",
+"外人直接投資":"foreign direct investment","外商直接投资":"foreign direct investment","直接投資":"direct investment","投資":"investment","投资":"investment","資本":"capital","资本":"capital","利率":"interest rate","行動支付":"mobile money","移动支付":"mobile money","社會責任投資":"socially responsible investment","ESG":"ESG",
+"治理":"governance","制度品質":"institutional quality","制度质量":"institutional quality","制度":"institutions","政策":"policy","貿易":"trade","贸易":"trade","農業":"agriculture","农业":"agriculture","棕櫚油":"palm oil","棕榈油":"palm oil","教育":"education","醫療":"health care","医疗":"health care","健康":"health","觀光":"tourism","旅游":"tourism",
+"面板資料":"panel data","面板数据":"panel data","面板":"panel","迴歸":"regression","回归":"regression","收斂":"convergence","收敛":"convergence","影響因素":"determinants","影响因素":"determinants","評估":"assessment","评估":"assessment","真相":"truth","歷史":"history","历史":"history","趨勢":"trends","趋势":"trends","風險":"risk","风险":"risk","比較":"comparison","比较":"comparison","策略":"strategy","市場":"market","市场":"market","企業":"firms","企业":"firms","家庭":"households","女性":"women","青年":"youth","兒童":"children","儿童":"children","數位轉型":"digital transformation","数字化转型":"digital transformation","數位化":"digitalization","数字化":"digitalization","數位":"digital","数字":"digital","人工智慧":"artificial intelligence","人工智能":"artificial intelligence","區塊鏈":"blockchain","区块链":"blockchain"
+};
+const STOP = ["的","之","與","与","和","及","在","對","对","於","于","研究","分析","探討","探讨","關於","关于","以","為","为","相關","相关","方面","方法","方法論","方法论","探究","之間","之间","下的","中的","是什麼","是什么","如何","為何","为何","哪些"];
+const DKEYS = Object.keys(DICT).sort((a,b)=>b.length-a.length);
+
+function translateQuery(q){
+  const out=[], unknown=[]; let i=0, buf="";
+  const flush=()=>{ if(buf.trim()) out.push(buf.trim()); buf=""; };
+  while(i<q.length){
+    const ch=q[i];
+    if(/[㐀-鿿]/.test(ch)){
+      flush();
+      const k=DKEYS.find(k=>q.startsWith(k,i));
+      if(k){ out.push(DICT[k]); i+=k.length; continue; }
+      const s=STOP.find(s=>q.startsWith(s,i));
+      if(s){ i+=s.length; continue; }
+      let j=i; while(j<q.length && /[㐀-鿿]/.test(q[j]) && !DKEYS.some(k=>q.startsWith(k,j)) && !STOP.some(s=>q.startsWith(s,j))) j++;
+      unknown.push(q.slice(i,j)); out.push({unk:q.slice(i,j)}); i=j; continue;
+    }
+    if(/[\s,，、;；]/.test(ch)){ flush(); i++; continue; }
+    buf+=ch; i++;
+  }
+  flush();
+  const seen=new Set(); const terms=out.filter(t=>typeof t==="string").filter(t=>{const l=t.toLowerCase(); if(seen.has(l)) return false; seen.add(l); return true;});
+  return {en:terms.join(" "), tokens:out, unknown, hasCJK:/[㐀-鿿]/.test(q)};
+}
+
+/* ---------- 摘要處理（只擷取，不改寫） ---------- */
+function invAbstract(inv){
+  if(!inv) return "";
+  const pos=[]; for(const [w,arr] of Object.entries(inv)) for(const p of arr) pos[p]=w;
+  return pos.filter(x=>x!==undefined).join(" ");
+}
+function stripTags(s){ return (s||"").replace(/<jats:title>[^<]*<\/jats:title>/gi," ").replace(/<[^>]+>/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").replace(/\s+/g," ").trim(); }
+function sentences(t){ return (t||"").replace(/\s+/g," ").split(/(?<=[.!?。])\s+(?=[A-Z0-9“"(])/).map(s=>s.trim()).filter(Boolean); }
+
+const METHODS=[
+["Data Envelopment Analysis (DEA)",/\bdata envelopment analysis\b|\bDEA\b/i],["Slack-Based Measure (SBM)",/\bslacks?[- ]based\b|\bSBM\b/i],["Network DEA",/\bnetwork (DEA|data envelopment)/i],["Dynamic DEA",/\bdynamic (DEA|data envelopment|network DEA|SBM)/i],["Two-/Three-stage DEA",/\b(two|three|2|3)[- ]stage\b/i],["Super-efficiency",/super[- ]efficien/i],["Directional distance function",/directional distance function/i],["Malmquist index",/malmquist/i],["Luenberger indicator",/luenberger/i],["Meta-frontier",/meta[- ]?frontier/i],["Window analysis",/window analysis|window DEA/i],["Bootstrap",/bootstrap/i],
+["Stochastic Frontier Analysis (SFA)",/stochastic frontier|\bSFA\b/i],["Tobit regression",/\btobit\b/i],["Truncated regression",/truncated regression/i],["GMM",/\bGMM\b|generali[sz]ed method of moments/i],["ARDL",/\bARDL\b|autoregressive distributed lag/i],["Panel regression (FE/RE)",/fixed[- ]effects?|random[- ]effects?|panel (data )?regression/i],["Quantile regression",/quantile regression|MMQR/i],["Cointegration",/cointegrat/i],["Causality test",/causality/i],["VAR / VECM",/\bVECM\b|\bP?VAR\b|vector autoregress/i],["Difference-in-differences",/difference[- ]in[- ]differences?|\bDID\b/i],["Spatial econometrics",/spatial (durbin|econometric|lag|error)/i],["CS-ARDL / CCE",/CS-ARDL|common correlated effects|\bCCEMG\b/i],["Machine learning",/machine learning|random forest|neural network/i],["Life cycle assessment",/life[- ]cycle assessment|\bLCA\b/i],["Structural equation modeling",/structural equation|\bSEM\b/i],["Survey / questionnaire",/questionnaire|survey data/i],["Case study",/case study/i],["Systematic review / bibliometric",/systematic review|bibliometric|meta-analysis/i]
+];
+function detectMethods(t){ return METHODS.filter(([,re])=>re.test(t||"")).map(([n])=>n); }
+const CONC=/\b(results? (show|indicate|suggest|reveal|confirm|demonstrate)|findings? (show|indicate|suggest|reveal)|we find|we found|it is found|the study finds|this study finds|the results|our results|empirical results|in conclusion|we conclude|conclude[sd]? that|suggests? that|indicates? that|reveals? that|implies? that|policy implications?)\b/i;
+function extractConclusion(t){
+  const ss=sentences(t); if(!ss.length) return "";
+  const hit=ss.filter(s=>CONC.test(s));
+  return hit.slice(-3).join(" ");
+}
+function normDoi(d){ if(!d) return ""; return d.toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//,"").replace(/^doi:/,"").trim(); }
+
+/* ---------- 各 API 回傳 → 統一欄位 ---------- */
+function fromOpenAlex(w){
+  const abs=invAbstract(w.abstract_inverted_index);
+  const kw=[...(w.keywords||[]).map(k=>k.display_name||k.keyword), ...(w.topics||[]).slice(0,3).map(t=>t.display_name)].filter(Boolean);
+  const pdf=(w.best_oa_location&&w.best_oa_location.pdf_url)||"";
+  const oa=pdf||(w.best_oa_location&&w.best_oa_location.landing_page_url&&w.open_access&&w.open_access.is_oa?w.best_oa_location.landing_page_url:"")||(w.open_access&&w.open_access.oa_url)||"";
+  return {title:w.display_name||w.title||"", authors:(w.authorships||[]).map(a=>a.author&&a.author.display_name).filter(Boolean), year:w.publication_year||"", venue:(w.primary_location&&w.primary_location.source&&w.primary_location.source.display_name)||"", doi:normDoi(w.doi), abstract:abs, keywords:kw, cites:w.cited_by_count??"", pdf:pdf, oa:oa, isOA:!!(w.open_access&&w.open_access.is_oa), sources:[{name:"OpenAlex",url:"https://api.openalex.org/works/"+String(w.id||"").split("/").pop()}]};
+}
+function fromCrossref(it){
+  const y=(it.issued&&it.issued["date-parts"]&&it.issued["date-parts"][0]&&it.issued["date-parts"][0][0])||(it.published&&it.published["date-parts"][0][0])||"";
+  const pdfLink=(it.link||[]).find(l=>/pdf/i.test(l["content-type"]||"")&&l["intended-application"]!=="text-mining");
+  return {title:(it.title&&it.title[0])||"", authors:(it.author||[]).map(a=>a.name||[a.given,a.family].filter(Boolean).join(" ")).filter(Boolean), year:y, venue:(it["container-title"]&&it["container-title"][0])||"", doi:normDoi(it.DOI), abstract:stripTags(it.abstract), keywords:it.subject||[], cites:it["is-referenced-by-count"]??"", pdf:"", oa:"", isOA:false, crPdf:pdfLink?pdfLink.URL:"", sources:[{name:"Crossref",url:"https://api.crossref.org/works/"+encodeURIComponent(it.DOI||"")}]};
+}
+function fromS2(p){
+  const kw=[...new Set([...(p.fieldsOfStudy||[]), ...((p.s2FieldsOfStudy||[]).map(f=>f.category))])];
+  const pdf=(p.openAccessPdf&&p.openAccessPdf.url)||"";
+  return {title:p.title||"", authors:(p.authors||[]).map(a=>a.name).filter(Boolean), year:p.year||"", venue:p.venue||"", doi:normDoi(p.externalIds&&p.externalIds.DOI), abstract:p.abstract||"", keywords:kw, cites:p.citationCount??"", pdf:pdf, oa:pdf, isOA:!!pdf, sources:[{name:"Semantic Scholar",url:p.url||("https://www.semanticscholar.org/paper/"+p.paperId)}]};
+}
+function normTitle(t){ return (t||"").toLowerCase().replace(/<[^>]+>/g,"").replace(/[^a-z0-9㐀-鿿]+/g,""); }
+function mergeRecords(lists){
+  const map=new Map(), order=[];
+  for(const list of lists) for(const r of list){
+    if(!r.title) continue;
+    const key=r.doi?("doi:"+r.doi):("t:"+normTitle(r.title)+":"+r.year);
+    const altKey="t:"+normTitle(r.title)+":"+r.year;
+    let ex=map.get(key)||map.get(altKey);
+    if(!ex){ const c={...r, sources:[...r.sources], rank:order.length}; map.set(key,c); map.set(altKey,c); order.push(c); continue; }
+    for(const s of r.sources) if(!ex.sources.some(x=>x.name===s.name)) ex.sources.push(s);
+    if(!ex.abstract && r.abstract) ex.abstract=r.abstract;
+    if(r.abstract && ex.abstract && r.abstract.length>ex.abstract.length*1.3 && !/<|&lt;/.test(r.abstract)) ex.abstract=r.abstract;
+    if(!ex.pdf && r.pdf) ex.pdf=r.pdf;
+    if(!ex.oa && r.oa) ex.oa=r.oa;
+    ex.isOA=ex.isOA||r.isOA;
+    if(!ex.crPdf && r.crPdf) ex.crPdf=r.crPdf;
+    if(!ex.venue && r.venue) ex.venue=r.venue;
+    if(!ex.doi && r.doi) ex.doi=r.doi;
+    if((!ex.authors||!ex.authors.length) && r.authors.length) ex.authors=r.authors;
+    const kw=new Set([...(ex.keywords||[]), ...(r.keywords||[])]); ex.keywords=[...kw];
+    if(typeof r.cites==="number" && (typeof ex.cites!=="number" || r.cites>ex.cites)) ex.cites=r.cites;
+  }
+  for(const r of order){ r.methods=detectMethods(r.title+" "+r.abstract); r.conclusion=extractConclusion(r.abstract); }
+  return order;
+}
+function fullTextLabel(r){
+  if(r.pdf) return {kind:"pdf",url:r.pdf,text:"開放取用 PDF"};
+  if(r.oa) return {kind:"oa",url:r.oa,text:"開放取用全文頁面"};
+  if(r.crPdf) return {kind:"pub",url:r.crPdf,text:"出版社 PDF 連結（可能需訂閱）"};
+  return {kind:"none",url:"",text:"查無開放取用全文，可透過 DOI 至出版社或學校圖書館取得"};
+}
+
+/* ---------- Excel (.xlsx) 產生：純前端、無外部程式庫 ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files){
+  const enc=new TextEncoder(), parts=[], central=[]; let off=0;
+  for(const f of files){
+    const name=enc.encode(f.name), data=typeof f.data==="string"?enc.encode(f.data):f.data, crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),name,data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);
+    c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer),name);
+    off+=30+name.length+data.length;
+  }
+  const cdSize=central.reduce((s,a)=>s+a.length,0);
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
+  const all=[...parts,...central,new Uint8Array(e.buffer)], total=all.reduce((s,a)=>s+a.length,0), out=new Uint8Array(total); let p=0;
+  for(const a of all){out.set(a,p);p+=a.length;}
+  return out;
+}
+function xmlEsc(s){ return String(s??"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").slice(0,32000); }
+function colName(i){ let s=""; i++; while(i>0){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26);} return s; }
+function buildXlsx(header, rows, infoRows){
+  const sheet=(hdr,data,widths)=>{
+    let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>';
+    widths.forEach((w,i)=>{x+=`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`;});
+    x+='</cols><sheetData>';
+    [hdr,...data].forEach((r,ri)=>{
+      x+=`<row r="${ri+1}">`;
+      r.forEach((v,ci)=>{
+        const ref=colName(ci)+(ri+1), st=ri===0?' s="1"':' s="2"';
+        if(typeof v==="number" && isFinite(v)) x+=`<c r="${ref}"${st}><v>${v}</v></c>`;
+        else x+=`<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+      });
+      x+='</row>';
+    });
+    return x+'</sheetData><autoFilter ref="A1:'+colName(hdr.length-1)+(data.length+1)+'"/></worksheet>';
+  };
+  const widths=header.map(h=>({"標題":50,"作者":32,"年份":7,"期刊／來源":28,"摘要原文（主要討論內容）":80,"關鍵字（API 提供）":36,"使用方法（摘要比對）":30,"結論（摘要原句擷取）":60,"被引用次數":10,"DOI":28,"DOI 連結":34,"全文狀態":22,"全文連結":40,"資料來源 API":24,"API 原始紀錄連結":50}[h]||20));
+  const files=[
+    {name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:"xl/workbook.xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="文獻清單" sheetId="1" r:id="rId1"/><sheet name="搜尋紀錄" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'文獻清單\'!$A$1:$'+colName(header.length-1)+'$'+(rows.length+1)+'</definedName></definedNames></workbook>'},
+    {name:"xl/_rels/workbook.xml.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:"xl/styles.xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
+    {name:"xl/worksheets/sheet1.xml",data:sheet(header,rows,widths)},
+    {name:"xl/worksheets/sheet2.xml",data:sheet(["項目","內容"],infoRows,[24,100])}
+  ];
+  return zipStore(files);
+}
+const XL_HEADER=["標題","作者","年份","期刊／來源","摘要原文（主要討論內容）","關鍵字（API 提供）","使用方法（摘要比對）","結論（摘要原句擷取）","被引用次數","DOI","DOI 連結","全文狀態","全文連結","資料來源 API","API 原始紀錄連結"];
+function toRow(r){
+  const ft=fullTextLabel(r);
+  return [r.title, r.authors.join("; "), r.year===""?"":Number(r.year), r.venue, r.abstract||"（API 未提供摘要）", r.keywords.join("; "), r.methods.join("; ")||(r.abstract?"摘要中未比對到常見方法名稱":"無摘要可比對"), r.conclusion||(r.abstract?"摘要中未找到結論句":"無摘要可擷取"), r.cites===""?"":Number(r.cites), r.doi, r.doi?"https://doi.org/"+r.doi:"", ft.text, ft.url, r.sources.map(s=>s.name).join(" + "), r.sources.map(s=>s.url).join(" ; ")];
+}
+/* ---------- 機器翻譯（Google 翻譯，僅供閱讀） ---------- */
+let GOOGLE_DOWN=0, MM_DOWN=0, TR_MAIL="";
+async function fetchT(url,opts={},ms=8000){
+  const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms);
+  try{ return await fetch(url,{...opts,signal:c.signal}); } finally{ clearTimeout(t); }
+}
+async function googleTrans(text,sl,tl){
+  const r=await fetchT(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t`,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"q="+encodeURIComponent(text)},7000);
+  if(!r.ok) throw new Error("Google HTTP "+r.status);
+  const j=await r.json(); return (j[0]||[]).map(x=>x[0]).join("");
+}
+function chunks(text,max){
+  const out=[]; let cur="";
+  for(const piece of text.split(/(?<=[.!?。！？;；])\s*/)){
+    if((cur+" "+piece).length>max && cur){ out.push(cur); cur=""; }
+    if(piece.length>max){ for(let i=0;i<piece.length;i+=max) out.push(piece.slice(i,i+max)); continue; }
+    cur=cur?cur+" "+piece:piece;
+  }
+  if(cur) out.push(cur); return out;
+}
+async function myMemory(text,sl,tl){
+  const lp=(sl==="auto"?"autodetect":sl)+"|"+tl; const res=[];
+  for(const c of chunks(text,450)){
+    const r=await fetchT("https://api.mymemory.translated.net/get?q="+encodeURIComponent(c)+"&langpair="+encodeURIComponent(lp)+(TR_MAIL?"&de="+encodeURIComponent(TR_MAIL):""),{},8000);
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok || j.quotaFinished || String(j.responseStatus)==="429"){ MM_DOWN=Date.now()+6*3600*1000; throw new Error("MyMemory 今日免費額度已用完"); }
+    if(String(j.responseStatus)!=="200") throw new Error("MyMemory "+(j.responseDetails||j.responseStatus));
+    res.push(j.responseData.translatedText);
+  }
+  return res.join(tl.startsWith("zh")?"":" ");
+}
+/* Chrome 內建翻譯（Translator API，Chrome 138 以上電腦版）：在你的電腦上離線翻譯，不限次數 */
+const CT={}; let CHROME_STATE="", CHROME_DOWN=0;
+const hasChromeTr=()=>typeof self!=="undefined" && "Translator" in self && Date.now()>CHROME_DOWN;
+function chromeTranslator(sl,tl){
+  if(!hasChromeTr()) return Promise.reject(new Error("no Translator"));
+  const k=sl+">"+tl;
+  if(!CT[k]) CT[k]=(async()=>{
+    const opt={sourceLanguage:sl,targetLanguage:tl};
+    const a=await Promise.race([self.Translator.availability(opt),new Promise(r=>setTimeout(()=>r("timeout"),3000))]);
+    if(a==="timeout"){ CHROME_DOWN=Date.now()+30*60*1000; throw new Error("Chrome 內建翻譯沒有回應"); }
+    if(a==="unavailable") throw new Error("unavailable");
+    if(a!=="available") CHROME_STATE="下載語言模型中…";
+    const t=await self.Translator.create({...opt,monitor(m){ m.addEventListener("downloadprogress",e=>{ CHROME_STATE=`Chrome 翻譯模型下載 ${Math.round((e.loaded||0)*100)}%`; }); }});
+    CHROME_STATE="ready"; return t;
+  })().catch(e=>{ delete CT[k]; throw e; });
+  return CT[k];
+}
+/* 在按鈕的點擊當下呼叫，讓 Chrome 可以下載翻譯模型（Chrome 規定需要使用者點擊） */
+function warmChromeTr(){ if(!hasChromeTr()) return; chromeTranslator("en","zh-Hant").catch(()=>{}); chromeTranslator("zh-Hant","en").catch(()=>{}); chromeTranslator("zh","en").catch(()=>{}); }
+async function detectLang(text){
+  if(typeof self!=="undefined" && "LanguageDetector" in self){
+    try{ const tmo=new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),2000)); const d=await Promise.race([self.LanguageDetector.create(),tmo]); const r=await Promise.race([d.detect(text),tmo]); if(r&&r[0]&&r[0].detectedLanguage&&r[0].detectedLanguage!=="und") return r[0].detectedLanguage; }catch(e){}
+  }
+  if(/[\u3400-\u9fff]/.test(text)) return /[們這個會國學與經濟發展電體來為對時說實點樣還]/.test(text)?"zh-Hant":"zh";
+  if(/[\u3040-\u30ff]/.test(text)) return "ja";
+  if(/[\uac00-\ud7af]/.test(text)) return "ko";
+  return "";
+}
+async function chromeTrans(text,sl,tl){
+  const T=tl==="zh-TW"?"zh-Hant":tl;
+  let S=sl==="auto"?await detectLang(text):sl;
+  if(!S) throw new Error("無法判斷語言");
+  if(S===T) return text;
+  const p=chromeTranslator(S,T);
+  const t=await Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("模型準備中")),4000))]);
+  return await t.translate(text);
+}
+/* 機器翻譯：Chrome 內建翻譯 → Google 翻譯 → MyMemory；都不可用時丟出錯誤 */
+async function gtrans(text,sl="en",tl="zh-TW"){
+  if(!text) return "";
+  if(hasChromeTr()){ try{ return await chromeTrans(text,sl,tl); }catch(e){} }
+  if(Date.now()>GOOGLE_DOWN){
+    try{ return await googleTrans(text,sl,tl); }catch(e){ GOOGLE_DOWN=Date.now()+10*60*1000; }
+  }
+  if(Date.now()>MM_DOWN) return await myMemory(text,sl,tl);
+  throw new Error("翻譯服務暫時無法使用（Google 翻譯限流、MyMemory 今日額度已用完）");
+}
+/* 維基百科中文條目 → 英文條目名稱（不需金鑰、不限額度，只做詞彙對照） */
+async function wikiTerms(words){
+  const subs=new Set();
+  for(const w of words){ const s=w.slice(0,14); for(let L=s.length;L>=2;L--) for(let i=0;i+L<=s.length;i++) subs.add(s.slice(i,i+L)); }
+  const list=[...subs], map={};
+  for(let k=0;k<list.length;k+=50){
+    const batch=list.slice(k,k+50);
+    const r=await fetchT("https://zh.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=langlinks&lllang=en&redirects=1&converttitles=1&titles="+encodeURIComponent(batch.join("|")),{},8000);
+    const j=await r.json(), q=j.query||{};
+    const step=(arr,t)=>{ const m=(arr||[]).find(x=>x.from===t); return m?m.to:t; };
+    const byTitle={}; for(const p of Object.values(q.pages||{})) if(p.langlinks&&p.langlinks[0]) byTitle[p.title]=p.langlinks[0]["*"];
+    for(const t of batch){ let x=step(q.normalized,t); x=step(q.converted,x); x=step(q.redirects,x); if(byTitle[x]) map[t]=byTitle[x]; }
+  }
+  const out={}, left=[];
+  for(const w of words){
+    const parts=[]; let i=0, miss="";
+    while(i<w.length){
+      let hit=null; for(let L=Math.min(14,w.length-i);L>=2;L--){ const t=w.slice(i,i+L); if(map[t]){ hit=t; break; } }
+      if(hit){ if(miss){ left.push(miss); miss=""; } parts.push(map[hit].replace(/\s*\(.*?\)$/,"")); i+=hit.length; }
+      else { miss+=w[i]; i++; }
+    }
+    if(miss) left.push(miss);
+    out[w]=parts.join(" ");
+  }
+  return {map:out, left};
+}
+/* 檢索詞轉英文：Chrome 內建翻譯 → Google 翻譯 → 內建詞典＋維基百科 → MyMemory */
+async function queryToEnglish(raw){
+  if(hasChromeTr()){ try{ const en=(await chromeTrans(raw,"auto","en")).trim(); if(en) return {en, how:"Chrome 內建翻譯自動轉成英文"}; }catch(e){} }
+  if(Date.now()>GOOGLE_DOWN){
+    try{ const en=(await googleTrans(raw,"auto","en")).trim(); if(en) return {en, how:"Google 翻譯自動轉成英文"}; }catch(e){ GOOGLE_DOWN=Date.now()+10*60*1000; }
+  }
+  const t=translateQuery(raw); let left=[...t.unknown], how="內建學術詞典";
+  let wm={map:{},left:t.unknown};
+  if(t.unknown.length){ try{ wm=await wikiTerms(t.unknown); how+="＋維基百科詞條對照"; left=wm.left; }catch(e){} }
+  let leftMap={};
+  if(left.length && Date.now()>MM_DOWN){
+    try{ for(const w of left){ leftMap[w]=(await myMemory(w,"auto","en")).trim(); } how+="＋MyMemory"; left=left.filter(w=>!leftMap[w]); }catch(e){}
+  }
+  const words=[];
+  for(const tok of t.tokens){
+    if(typeof tok==="string") words.push(tok);
+    else { const w=tok.unk; const fromWiki=wm.map[w]||""; if(fromWiki) words.push(fromWiki); for(const l of Object.keys(leftMap)) if(w.includes(l)) words.push(leftMap[l]); }
+  }
+  const seen=new Set(); const en=words.filter(Boolean).filter(x=>{const k=x.toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true;}).join(" ");
+  return {en, how:how+(left.length?`；仍無法翻譯：${left.join("、")}，請在下方自行補上英文`:"")};
+}
+if(typeof module!=="undefined") module.exports={warmChromeTr,translateQuery,invAbstract,stripTags,detectMethods,extractConclusion,fromOpenAlex,fromCrossref,fromS2,mergeRecords,buildXlsx,XL_HEADER,toRow,fullTextLabel};
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let RESULTS=[], LAST={};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
+
+$("trinfo").textContent=hasChromeTr()?"檢索詞翻譯：Chrome 內建翻譯（在你的電腦上翻譯，不限次數；第一次使用會自動下載語言模型）":"檢索詞翻譯：此瀏覽器不支援 Chrome 內建翻譯，改用 Google 翻譯／內建詞典＋維基百科。建議用電腦版 Chrome 138 以上開啟本頁。";
+try{ const m=localStorage.getItem("ls_mail"); if(m) $("mail").value=m; const k=localStorage.getItem("ls_oakey"); if(k) $("oakey").value=k; }catch(e){}
+const oaKey=()=>$("oakey").value.trim();
+
+/* 任何非英文輸入（繁中、簡中、日文、法文…）都先自動翻成英文再搜尋 */
+const needsEn=q=>/[^\x00-\x7F]/.test(q);
+let EN_FOR="", EN_EDITED=false, tTimer=null, tSeq=0;
+async function toEnglish(raw){
+  const seq=++tSeq;
+  TR_MAIL=$("mail").value.trim();
+  const {en,how}=await queryToEnglish(raw);
+  if(seq===tSeq && $("q").value.trim()===raw){
+    EN_FOR=raw; EN_EDITED=false; $("qEn").value=en;
+    $("trans").style.display="block";
+    $("transMsg").innerHTML=`<b>實際送出的英文檢索詞</b>（${esc(how)}，可直接修改）`;
+  }
+  return en;
+}
+$("q").addEventListener("input",()=>{
+  const raw=$("q").value.trim(); clearTimeout(tTimer);
+  if(raw && needsEn(raw)){
+    $("trans").style.display="block"; $("transMsg").innerHTML="正在自動翻譯成英文…";
+    tTimer=setTimeout(()=>toEnglish(raw),600);
+  } else { $("trans").style.display="none"; $("qEn").value=""; EN_FOR=""; }
+});
+$("qEn").addEventListener("input",()=>{ EN_EDITED=true; });
+
+async function getJSON(url){
+  const r=await fetch(url,{headers:{"Accept":"application/json"}});
+  if(!r.ok) throw new Error("HTTP "+r.status+(r.status===429?(/openalex/.test(url)?"（OpenAlex 今日免費額度已用完：沒有金鑰每天只有很少的額度，請在上方填入免費的 OpenAlex 金鑰）":"（查詢太頻繁，請稍後再試）"):""));
+  return r.json();
+}
+async function qOpenAlex(q,y1,y2,n,sort,mail){
+  const sel="id,doi,display_name,publication_year,authorships,primary_location,abstract_inverted_index,keywords,topics,cited_by_count,open_access,best_oa_location";
+  let u=`https://api.openalex.org/works?search=${encodeURIComponent(q)}&filter=publication_year:${y1}-${y2}&per-page=${n}&select=${sel}`;
+  if(sort==="cite") u+="&sort=cited_by_count:desc"; else if(sort==="year") u+="&sort=publication_date:desc";
+  if(mail) u+="&mailto="+encodeURIComponent(mail);
+  if(oaKey()) u+="&api_key="+encodeURIComponent(oaKey());
+  const j=await getJSON(u); return {list:(j.results||[]).map(fromOpenAlex), total:j.meta&&j.meta.count, url:u};
+}
+async function qCrossref(q,y1,y2,n,sort,mail){
+  let u=`https://api.crossref.org/works?query.bibliographic=${encodeURIComponent(q)}&filter=from-pub-date:${y1}-01-01,until-pub-date:${y2}-12-31,type:journal-article&rows=${n}&select=DOI,title,author,issued,published,container-title,abstract,subject,is-referenced-by-count,link,URL`;
+  if(sort==="cite") u+="&sort=is-referenced-by-count&order=desc"; else if(sort==="year") u+="&sort=published&order=desc";
+  if(mail) u+="&mailto="+encodeURIComponent(mail);
+  const j=await getJSON(u); return {list:((j.message&&j.message.items)||[]).map(fromCrossref), total:j.message&&j.message["total-results"], url:u};
+}
+async function qS2(q,y1,y2,n){
+  const u=`https://api.semanticscholar.org/graph/v1/paper/search?query=${encodeURIComponent(q)}&year=${y1}-${y2}&limit=${Math.min(n,100)}&fields=title,authors,year,abstract,externalIds,openAccessPdf,url,venue,citationCount,fieldsOfStudy,s2FieldsOfStudy`;
+  const j=await getJSON(u); return {list:(j.data||[]).map(fromS2), total:j.total, url:u};
+}
+async function enrichFromOpenAlex(records,mail){
+  const need=records.filter(r=>r.doi && !r.sources.some(s=>s.name==="OpenAlex") && (!r.pdf||!r.abstract));
+  for(let i=0;i<need.length;i+=40){
+    const chunk=need.slice(i,i+40);
+    let u=`https://api.openalex.org/works?filter=doi:${chunk.map(r=>r.doi).join("|")}&per-page=50&select=id,doi,abstract_inverted_index,keywords,topics,open_access,best_oa_location,cited_by_count`;
+    if(mail) u+="&mailto="+encodeURIComponent(mail);
+    if(oaKey()) u+="&api_key="+encodeURIComponent(oaKey());
+    try{
+      const j=await getJSON(u);
+      for(const w of (j.results||[])){
+        const d=(w.doi||"").toLowerCase().replace(/^https?:\/\/doi\.org\//,"");
+        const r=chunk.find(x=>x.doi===d); if(!r) continue;
+        const o=fromOpenAlex(w);
+        if(!r.abstract && o.abstract) r.abstract=o.abstract;
+        if(!r.pdf && o.pdf) r.pdf=o.pdf;
+        if(!r.oa && o.oa) r.oa=o.oa;
+        r.keywords=[...new Set([...r.keywords,...o.keywords])];
+        r.sources.push({name:"OpenAlex（以 DOI 補充摘要與全文）",url:o.sources[0].url});
+        r.methods=detectMethods(r.title+" "+r.abstract); r.conclusion=extractConclusion(r.abstract);
+      }
+    }catch(e){}
+  }
+}
+
+$("q").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); warmChromeTr(); doSearch(); } });
+$("qEn").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); warmChromeTr(); doSearch(); } });
+$("go").addEventListener("click",()=>{ warmChromeTr(); doSearch(); });
+async function doSearch(){
+  if($("go").disabled) return;
+  const raw=$("q").value.trim(); if(!raw){ $("status").innerHTML='<span class="st-err">請先輸入關鍵字。</span>'; $("q").focus(); return; }
+  try{ await runSearch(raw); }catch(err){ $("status").innerHTML='<span class="st-err">發生錯誤：'+esc(err&&err.message||err)+'。如果你是在 Claude 對話視窗的預覽中開啟，預覽會封鎖對外連線，請下載檔案後用 Chrome 或 Edge 開啟。</span>'; }
+  finally{ $("go").disabled=false; $("go").textContent="搜尋"; }
+}
+async function runSearch(raw){
+  let q=raw;
+  if(needsEn(raw)){
+    clearTimeout(tTimer);
+    q=(EN_FOR===raw||EN_EDITED)&&$("qEn").value.trim()?$("qEn").value.trim():await toEnglish(raw);
+  }
+  if(!q){ $("status").innerHTML='<span class="st-err">無法轉成英文檢索詞，請改用英文輸入。</span>'; return; }
+  let y1=parseInt($("y1").value)||2015, y2=parseInt($("y2").value)||2026; if(y1>y2) [y1,y2]=[y2,y1];
+  const n=parseInt($("n").value), sort=$("sort").value, mail=$("mail").value.trim();
+  try{ if(mail) localStorage.setItem("ls_mail",mail); if(oaKey()) localStorage.setItem("ls_oakey",oaKey()); }catch(e){}
+  const jobs=[];
+  if($("s_oa").checked) jobs.push(["OpenAlex",qOpenAlex(q,y1,y2,n,sort,mail)]);
+  if($("s_cr").checked) jobs.push(["Crossref",qCrossref(q,y1,y2,n,sort,mail)]);
+  if($("s_s2").checked) jobs.push(["Semantic Scholar",qS2(q,y1,y2,n)]);
+  if(!jobs.length){ $("status").innerHTML='<span class="st-err">請至少勾選一個資料來源。</span>'; return; }
+  $("go").disabled=true; $("go").textContent="搜尋中…"; $("status").innerHTML="搜尋中，正在連線各資料庫…";
+  const settled=await Promise.allSettled(jobs.map(j=>j[1]));
+  const lists=[], st=[];
+  settled.forEach((s,i)=>{
+    const name=jobs[i][0];
+    if(s.status==="fulfilled"){ lists.push(s.value.list); st.push(`<span class="st-ok">${name}：取回 ${s.value.list.length} 筆（資料庫共 ${s.value.total??"?"} 筆符合）</span>`); }
+    else st.push(`<span class="st-err">${name}：連線失敗 ${esc(s.reason&&s.reason.message)}</span>`);
+  });
+  RESULTS=mergeRecords(lists);
+  $("status").innerHTML=st.join("")+"<span>正在以 DOI 向 OpenAlex 補充摘要與全文資訊…</span>";
+  if(!st.some(x=>/OpenAlex：連線失敗/.test(x))) await enrichFromOpenAlex(RESULTS,mail);
+  if(sort==="cite") RESULTS.sort((a,b)=>(Number(b.cites)||0)-(Number(a.cites)||0));
+  else if(sort==="year") RESULTS.sort((a,b)=>(Number(b.year)||0)-(Number(a.year)||0));
+  LAST={raw,q,y1,y2,n,sort,time:new Date().toLocaleString("zh-TW"),status:st.map(s=>s.replace(/<[^>]+>/g,"")).join("；")};
+  $("status").innerHTML=st.join("");
+  $("out").hidden=false; render();
+  if(!lists.length) $("status").innerHTML+='<span class="st-err">所有資料庫都連不上。如果你是在 Claude 對話視窗的預覽中開啟，預覽會封鎖對外連線，請下載檔案後用 Chrome 或 Edge 開啟。</span>';
+}
+
+function visible(){
+  const f=$("filt").value.trim().toLowerCase(), only=$("onlyPdf").checked;
+  return RESULTS.filter(r=>(!only||fullTextLabel(r).kind!=="none") && (!f || (r.title+" "+r.authors.join(" ")+" "+r.keywords.join(" ")).toLowerCase().includes(f)));
+}
+function render(){
+  const v=visible();
+  $("count").textContent=`共 ${v.length} 筆文獻（已合併重複）`;
+  if(!v.length){ $("list").innerHTML='<div class="empty">沒有符合的結果。可以放寬年份、換關鍵字，或取消「只看有全文」。</div>'; return; }
+  $("list").innerHTML=v.map((r,i)=>{
+    const ft=fullTextLabel(r), link=safeUrl(r.doi?"https://doi.org/"+r.doi:(r.sources[0]&&r.sources[0].url));
+    const ftHtml=ft.kind==="none"?`<span class="none">${esc(ft.text)}</span>`:`<a class="pdf" href="${esc(safeUrl(ft.url))}" target="_blank" rel="noopener">${esc(ft.text)}</a>`;
+    return `<article class="card">
+      <h2>${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}</h2>
+      <div class="meta">${esc(r.authors.slice(0,8).join("、"))}${r.authors.length>8?" 等":""}｜${esc(r.year)}｜${esc(r.venue||"來源未提供")}｜被引用 ${esc(r.cites===""?"—":r.cites)} 次${r.doi?`｜DOI ${esc(r.doi)}`:""}</div>
+      <div class="row"><div>主要討論內容</div><div>${r.abstract?`<div class="abs" id="a${i}">${esc(r.abstract)}</div><button class="more" type="button" data-a="a${i}">展開／收合摘要</button>`:'<span class="none">API 未提供摘要</span>'}</div></div>
+      <div class="row"><div>關鍵字</div><div>${r.keywords.length?r.keywords.slice(0,12).map(k=>`<span class="tag">${esc(k)}</span>`).join(""):'<span class="none">API 未提供</span>'}</div></div>
+      <div class="row"><div>使用方法</div><div>${r.methods.length?r.methods.map(k=>`<span class="tag">${esc(k)}</span>`).join(""):`<span class="none">${r.abstract?"摘要中未比對到常見方法名稱":"無摘要可比對"}</span>`}</div></div>
+      <div class="row"><div>結論</div><div>${r.conclusion?esc(r.conclusion):`<span class="none">${r.abstract?"摘要中未找到結論句":"無摘要可擷取"}</span>`}</div></div>
+      <div class="row"><div>全文</div><div>${ftHtml}</div></div>
+      <div class="row src"><div>資料出處</div><div>${r.sources.map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join("、")}</div></div>
+    </article>`;}).join("");
+}
+$("list").addEventListener("click",async e=>{
+  const b=e.target.closest(".more"); if(b){ $(b.dataset.a).classList.toggle("open"); return; }
+});
+$("filt").addEventListener("input",render); $("onlyPdf").addEventListener("change",render);
+
+function save(blob,name){
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500);
+}
+function fname(ext){ return "文獻搜尋_"+(LAST.q||"results").replace(/[^\w㐀-鿿]+/g,"_").slice(0,40)+"_"+new Date().toISOString().slice(0,10)+"."+ext; }
+function info(){ return [["原始輸入",LAST.raw],["送出的英文檢索詞",LAST.q],["年份範圍",`${LAST.y1}–${LAST.y2}`],["每個來源筆數",LAST.n],["搜尋時間",LAST.time],["各來源狀態",LAST.status],["匯出筆數",visible().length],["說明","所有英文欄位皆取自 API 回傳；使用方法為摘要原文比對方法名稱；結論為摘要原文擷取，不經改寫。，引用請以英文原文為準。"]]; }
+$("xlsx").addEventListener("click",()=>{ const u8=buildXlsx(XL_HEADER,visible().map(toRow),info()); save(new Blob([u8],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),fname("xlsx")); });
+$("csv").addEventListener("click",()=>{
+  const rows=[XL_HEADER,...visible().map(toRow)].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","));
+  save(new Blob(["﻿"+rows.join("\r\n")],{type:"text/csv;charset=utf-8"}),fname("csv"));
+});
+}
+</script>
+</body>
+</html>
