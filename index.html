@@ -82,6 +82,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#111}
 .bbs-cursor{font-style:normal}
 @media(prefers-reduced-motion:no-preference){.bbs-cursor{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}}
 @media(max-width:600px){.bbs-box{margin:10px}.bbs-menu li{font-size:15px}}
+.adv{flex-basis:100%;font-size:14px}
+.adv summary{cursor:pointer;color:var(--mute);display:inline-block;min-height:32px;padding:4px 0}
+.adv-body{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:8px;padding:12px 14px;background:var(--panel)}
+.adv-note{flex-basis:100%;margin:0;color:var(--mute);font-size:13px}
 .note{font-size:14px;color:var(--mute);margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
 .empty{padding:40px 0;color:var(--mute);text-align:center}
 @media(max-width:600px){.search{grid-template-columns:1fr}.row{grid-template-columns:1fr}.bar input[type=text]{width:100%}.opts input[type=email]{width:100%}}
@@ -103,7 +107,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#111}
         <li><b>(T)</b>ruth　　所有結果直接取自 API 回傳資料，不產生任何文獻內容</li>
       </ul>
     </div>
-    <div class="bbs-status"><span class="bbs-inv2">版本 2026-11-29i</span><span>按 Enter 或點「搜尋」皆可</span><span class="bbs-prompt">請輸入關鍵字：<i class="bbs-cursor">█</i></span></div>
+    <div class="bbs-status"><span class="bbs-inv2">版本 2026-11-29j</span><span>按 Enter 或點「搜尋」皆可</span><span class="bbs-prompt">請輸入關鍵字：<i class="bbs-cursor">█</i></span></div>
   </header>
 
   <div class="search" id="f" role="search">
@@ -118,10 +122,16 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#111}
     <label><input type="checkbox" id="s_oa" checked> OpenAlex</label>
     <label><input type="checkbox" id="s_cr" checked> Crossref</label>
     <label title="Semantic Scholar 對未申請金鑰的使用者限流很嚴，常會連線失敗"><input type="checkbox" id="s_s2"> Semantic Scholar（常因限流失敗）</label>
-    <label>聯絡 Email（選填，不填也能搜尋）<input type="email" id="mail" placeholder="you@example.edu"></label>
-    <label>OpenAlex 金鑰（免費申請，強烈建議填）<input type="text" id="oakey" placeholder="貼上 API key" style="min-height:40px;padding:6px 10px;width:230px"></label>
-    <a href="https://openalex.org/settings/api" target="_blank" rel="noopener" style="color:var(--link);font-size:14px">申請 OpenAlex 金鑰</a>
-    <span id="oakeyMsg" style="font-size:14px;color:var(--ok)"></span>
+    <details class="adv" id="adv">
+      <summary>▸ 進階設定（選填）</summary>
+      <div class="adv-body">
+        <label>聯絡 Email（選填）<input type="email" id="mail" placeholder="you@example.edu"></label>
+        <label>OpenAlex 金鑰（選填）<input type="password" id="oakey" placeholder="貼上自己的 API key" autocomplete="off" style="min-height:40px;padding:6px 10px;width:230px"></label>
+        <a href="https://openalex.org/settings/api" target="_blank" rel="noopener" style="color:var(--link);font-size:14px">申請 OpenAlex 金鑰</a>
+        <span id="oakeyMsg" style="font-size:14px;color:var(--ok)"></span>
+        <p class="adv-note">金鑰和 Email 只會存在你自己這台裝置的瀏覽器，不會上傳到網站，其他人看不到。</p>
+      </div>
+    </details>
   </div>
 
   <p id="trinfo" style="font-size:13px;color:var(--mute);margin:10px 0 0"></p>
@@ -146,7 +156,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#111}
   </section>
 
   <p class="note">
-    資料說明：標題、作者、年份、期刊、摘要、關鍵字、被引用次數、全文連結皆為 API 原始回傳內容。「使用方法」是比對摘要原文中出現的方法名稱；「結論」是從摘要原文擷取含結論語句（例如 results show、we find）的句子，兩者都不經改寫。關鍵字來源：OpenAlex 為其 keywords／topics，Crossref 為期刊學科分類，Semantic Scholar 為研究領域。非英文檢索詞會先自動翻成英文再送出（Google 翻譯；連不上時改用內建學術詞典＋維基百科中英條目對照，再不行才用 MyMemory），轉換結果顯示在搜尋框下方，可自行修改。全文連結來自 OpenAlex（整合 Unpaywall）與 Semantic Scholar 的開放取用資料；沒有開放全文的文獻會註明。內容翻譯：本頁不翻譯文獻內容，需要中文時請用瀏覽器內建翻譯（Chrome：在頁面按右鍵 →「翻譯成中文（繁體）」，或反白一段後按右鍵只翻該段）。「OpenAlex 金鑰」：OpenAlex 自 2026 年起要求使用金鑰，沒有金鑰每天只有極少的免費額度，很快就會出現 HTTP 429；到 openalex.org 免費註冊即可取得，金鑰只存在你自己的瀏覽器。「聯絡 Email」是 OpenAlex 與 Crossref 建議查詢者附上的聯絡方式，附上後會被分到較穩定的連線通道；Email 只會隨查詢送給這兩個資料庫，並存在你自己的瀏覽器，不會寄出任何信件。
+    資料說明：標題、作者、年份、期刊、摘要、關鍵字、被引用次數、全文連結皆為 API 原始回傳內容。「使用方法」是比對摘要原文中出現的方法名稱；「結論」是從摘要原文擷取含結論語句（例如 results show、we find）的句子，兩者都不經改寫。關鍵字來源：OpenAlex 為其 keywords／topics，Crossref 為期刊學科分類，Semantic Scholar 為研究領域。非英文檢索詞會先自動翻成英文再送出（Google 翻譯；連不上時改用內建學術詞典＋維基百科中英條目對照，再不行才用 MyMemory），轉換結果顯示在搜尋框下方，可自行修改。全文連結來自 OpenAlex（整合 Unpaywall）與 Semantic Scholar 的開放取用資料；沒有開放全文的文獻會註明。內容翻譯：本頁不翻譯文獻內容，需要中文時請用瀏覽器內建翻譯（Chrome：在頁面按右鍵 →「翻譯成中文（繁體）」，或反白一段後按右鍵只翻該段）。「進階設定」裡的 OpenAlex 金鑰是選填：沒有金鑰時 OpenAlex 每天只有少量免費額度，額度滿了會出現 HTTP 429，Crossref 照常可用；到 openalex.org 免費註冊即可取得自己的金鑰，金鑰只存在你自己的瀏覽器。「聯絡 Email」是 OpenAlex 與 Crossref 建議查詢者附上的聯絡方式，附上後會被分到較穩定的連線通道；Email 只會隨查詢送給這兩個資料庫，並存在你自己的瀏覽器，不會寄出任何信件。
   </p>
 </main>
 
@@ -493,7 +503,7 @@ $("qEn").addEventListener("input",()=>{ EN_EDITED=true; });
 
 async function getJSON(url){
   const r=await fetch(url,{headers:{"Accept":"application/json"}});
-  if(!r.ok) throw new Error("HTTP "+r.status+(r.status===429?(/openalex/.test(url)?"（OpenAlex 今日免費額度已用完：沒有金鑰每天只有很少的額度，請在上方填入免費的 OpenAlex 金鑰）":"（查詢太頻繁，請稍後再試）"):""));
+  if(!r.ok) throw new Error("HTTP "+r.status+(r.status===429?(/openalex/.test(url)?"（OpenAlex 今日免費額度已滿；Crossref 的結果仍可使用。可在「進階設定」填入自己的免費 OpenAlex 金鑰）":"（查詢太頻繁，請稍後再試）"):""));
   return r.json();
 }
 async function qOpenAlex(q,y1,y2,n,sort,mail){
@@ -567,7 +577,7 @@ async function runSearch(raw){
   const lists=[], st=[];
   settled.forEach((s,i)=>{
     const name=jobs[i][0];
-    if(s.status==="fulfilled"){ lists.push(s.value.list); st.push(`<span class="st-ok">${name}${name==="OpenAlex"?(oaKey()?"（已使用你的金鑰）":"（未使用金鑰）"):""}：取回 ${s.value.list.length} 筆（資料庫共 ${s.value.total??"?"} 筆符合）</span>`); }
+    if(s.status==="fulfilled"){ lists.push(s.value.list); st.push(`<span class="st-ok">${name}${name==="OpenAlex"?(oaKey()?"（已使用金鑰）":""):""}：取回 ${s.value.list.length} 筆（資料庫共 ${s.value.total??"?"} 筆符合）</span>`); }
     else st.push(`<span class="st-err">${name}：連線失敗 ${esc(s.reason&&s.reason.message)}</span>`);
   });
   RESULTS=mergeRecords(lists);
